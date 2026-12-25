@@ -1,0 +1,33 @@
+{
+  "id": "/",
+  "name": "PROJECT ZERO",
+  "short_name": "ProjectZero",
+  "description": "Create beyond reality. Build worlds, connect portals, and explore your local multiverse.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#070914",
+  "background_color": "#05060f",
+  "categories": ["entertainment", "productivity", "lifestyle"],
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

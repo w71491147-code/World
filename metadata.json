@@ -1,0 +1,6 @@
+{
+  "name": "PROJECT ZERO",
+  "description": "Create beyond reality. An Android-first multiverse builder for crafting worlds, linking portals, exploring realms, and tracking missions locally.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
