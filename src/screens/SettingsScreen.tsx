@@ -263,12 +263,13 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
           <span>Android APK Packaging (Capacitor)</span>
         </h2>
         <p className="text-xs text-slate-400 leading-relaxed">
-          <code>capacitor.config.ts</code> is configured at the project root with app ID{' '}
-          <span className="text-slate-200 font-mono">com.projectzero.multiverse</span>. Run these
-          commands locally with Android Studio installed to build an APK:
+          <code>capacitor.config.json</code> and <code>.github/workflows/android-apk.yml</code> are
+          configured for app ID <span className="text-slate-200 font-mono">com.projectzero.multiverse</span>.
+          Push to GitHub and download <strong>PROJECT-ZERO-debug-apk</strong> from the Actions tab,
+          or build locally with Android Studio:
         </p>
         <pre className="overflow-x-auto rounded-xl bg-[#050712] border border-indigo-200/12 p-4 text-[11px] leading-relaxed font-mono text-sky-200">
-{`npm install @capacitor/core @capacitor/cli @capacitor/android
+{`npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
 npm run build
 npx cap add android
 npx cap sync android
