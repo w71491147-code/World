@@ -59,12 +59,28 @@ export const PortalsScreen: React.FC<PortalsScreenProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
-    if (preselectedFromWorldId && worlds.some((w) => w.id === preselectedFromWorldId)) {
-      setFromWorldId(preselectedFromWorldId);
-      const other = worlds.find((w) => w.id !== preselectedFromWorldId);
-      if (other) setToWorldId(other.id);
+    if (worlds.length === 0) {
+      setFromWorldId('');
+      setToWorldId('');
+      return;
     }
-  }, [preselectedFromWorldId, worlds]);
+
+    const validFrom =
+      preselectedFromWorldId && worlds.some((w) => w.id === preselectedFromWorldId)
+        ? preselectedFromWorldId
+        : worlds.some((w) => w.id === fromWorldId)
+          ? fromWorldId
+          : worlds[0].id;
+
+    if (validFrom !== fromWorldId) {
+      setFromWorldId(validFrom);
+    }
+
+    if (!worlds.some((w) => w.id === toWorldId) || toWorldId === validFrom) {
+      const nextDest = worlds.find((w) => w.id !== validFrom)?.id ?? '';
+      setToWorldId(nextDest);
+    }
+  }, [preselectedFromWorldId, worlds, fromWorldId, toWorldId]);
 
   const worldMap = new Map(worlds.map((w) => [w.id, w]));
 

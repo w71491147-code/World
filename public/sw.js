@@ -1,4 +1,4 @@
-const CACHE_NAME = 'project-zero-v1';
+const CACHE_NAME = 'project-zero-v2';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -36,11 +36,13 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const clone = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => undefined);
+          if (response.ok) {
+            const clone = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/index.html', clone)).catch(() => undefined);
+          }
           return response;
         })
-        .catch(() => caches.match('/index.html'))
+        .catch(async () => (await caches.match('/index.html')) ?? Response.error())
     );
     return;
   }
@@ -57,7 +59,7 @@ self.addEventListener('fetch', (event) => {
           }
           return response;
         })
-        .catch(() => cached);
+        .catch(() => cached ?? Response.error());
     })
   );
 });

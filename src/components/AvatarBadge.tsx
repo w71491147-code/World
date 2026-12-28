@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AVATAR_PRESETS } from '../data/seedData';
 
 interface AvatarBadgeProps {
@@ -22,6 +22,10 @@ export const AvatarBadge: React.FC<AvatarBadgeProps> = ({
   className = '',
 }) => {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [avatarId]);
   const isCustomImage = avatarId.startsWith('data:image/') || avatarId.startsWith('http');
   const preset = AVATAR_PRESETS.find((p) => p.id === avatarId) ?? AVATAR_PRESETS[0];
 

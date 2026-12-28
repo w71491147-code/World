@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type {
   AppRoute,
   AppSettings,
@@ -19,13 +19,26 @@ import { AppShell } from './components/AppShell';
 import { PortalTransitOverlay } from './components/PortalTransitOverlay';
 import { SplashScreen } from './components/SplashScreen';
 import { WorldDetailSheet } from './components/WorldDetailSheet';
-import { CreateWorldScreen } from './screens/CreateWorldScreen';
-import { ExploreScreen } from './screens/ExploreScreen';
 import { HomeScreen } from './screens/HomeScreen';
-import { MissionsScreen } from './screens/MissionsScreen';
-import { PortalsScreen } from './screens/PortalsScreen';
-import { ProfileScreen } from './screens/ProfileScreen';
-import { SettingsScreen } from './screens/SettingsScreen';
+
+const CreateWorldScreen = lazy(() =>
+  import('./screens/CreateWorldScreen').then((m) => ({ default: m.CreateWorldScreen }))
+);
+const ExploreScreen = lazy(() =>
+  import('./screens/ExploreScreen').then((m) => ({ default: m.ExploreScreen }))
+);
+const MissionsScreen = lazy(() =>
+  import('./screens/MissionsScreen').then((m) => ({ default: m.MissionsScreen }))
+);
+const PortalsScreen = lazy(() =>
+  import('./screens/PortalsScreen').then((m) => ({ default: m.PortalsScreen }))
+);
+const ProfileScreen = lazy(() =>
+  import('./screens/ProfileScreen').then((m) => ({ default: m.ProfileScreen }))
+);
+const SettingsScreen = lazy(() =>
+  import('./screens/SettingsScreen').then((m) => ({ default: m.SettingsScreen }))
+);
 
 interface TransitState {
   portalName: string;
@@ -47,6 +60,15 @@ export default function App() {
   const [builderDirty, setBuilderDirty] = useState(false);
   const [pendingRoute, setPendingRoute] = useState<AppRoute | null>(null);
   const [toast, setToast] = useState<{ message: string; isError?: boolean } | null>(null);
+  const transitTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (transitTimerRef.current !== null) {
+        window.clearTimeout(transitTimerRef.current);
+      }
+    };
+  }, []);
 
   const showToast = useCallback((message: string, isError = false) => {
     setToast({ message, isError });
@@ -176,6 +198,7 @@ export default function App() {
       }));
       if (selectedWorldId === worldId) setSelectedWorldId(null);
       if (editingWorld?.id === worldId) {
+        setBuilderDirty(false);
         setEditingWorld(null);
         setActiveRoute('explore');
       }
@@ -259,7 +282,11 @@ export default function App() {
         },
       }));
 
-      window.setTimeout(() => {
+      if (transitTimerRef.current !== null) {
+        window.clearTimeout(transitTimerRef.current);
+      }
+      transitTimerRef.current = window.setTimeout(() => {
+        transitTimerRef.current = null;
         setTransit(null);
         setSelectedWorldId(destinationWorld.id);
       }, data.settings.performanceMode ? 450 : 950);
@@ -314,12 +341,16 @@ export default function App() {
     setData(localMultiverseRepository.reset());
     setSelectedWorldId(null);
     setEditingWorld(null);
+    setBuilderDirty(false);
+    setPortalOriginId(null);
   }, []);
 
   const handleClearAll = useCallback(() => {
     setData(localMultiverseRepository.clearAll());
     setSelectedWorldId(null);
     setEditingWorld(null);
+    setBuilderDirty(false);
+    setPortalOriginId(null);
   }, []);
 
   return (
@@ -339,6 +370,13 @@ export default function App() {
         profile={data.profile}
         level={levelProgress.level}
       >
+        <Suspense
+          fallback={
+            <div className="min-h-[260px] flex items-center justify-center">
+              <div className="h-7 w-7 rounded-full border-2 border-slate-700 border-t-sky-400 border-r-violet-400 animate-pz-spin-fast" />
+            </div>
+          }
+        >
         {activeRoute === 'home' && (
           <HomeScreen
             worlds={data.worlds}
@@ -437,6 +475,7 @@ export default function App() {
             onReplaySplash={() => setShowSplash(true)}
           />
         )}
+        </Suspense>
       </AppShell>
 
       {selectedWorld && (

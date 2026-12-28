@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { BrandMark } from './BrandMark';
 
 interface SplashScreenProps {
@@ -8,20 +8,30 @@ interface SplashScreenProps {
 
 export const SplashScreen: React.FC<SplashScreenProps> = ({ fast = false, onFinish }) => {
   const [closing, setClosing] = useState(false);
+  const skipTimerRef = useRef<number | null>(null);
+  const onFinishRef = useRef(onFinish);
+  onFinishRef.current = onFinish;
 
   useEffect(() => {
     const duration = fast ? 900 : 1900;
     const closeTimer = window.setTimeout(() => setClosing(true), duration);
-    const finishTimer = window.setTimeout(onFinish, duration + 340);
+    const finishTimer = window.setTimeout(() => onFinishRef.current(), duration + 340);
     return () => {
       window.clearTimeout(closeTimer);
       window.clearTimeout(finishTimer);
+      if (skipTimerRef.current !== null) {
+        window.clearTimeout(skipTimerRef.current);
+      }
     };
-  }, [fast, onFinish]);
+  }, [fast]);
 
   const handleSkip = () => {
+    if (skipTimerRef.current !== null) return;
     setClosing(true);
-    window.setTimeout(onFinish, 180);
+    skipTimerRef.current = window.setTimeout(() => {
+      skipTimerRef.current = null;
+      onFinishRef.current();
+    }, 180);
   };
 
   return (
