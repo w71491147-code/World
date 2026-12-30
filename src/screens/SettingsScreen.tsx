@@ -8,8 +8,9 @@ import {
   Trash2,
   Upload,
 } from 'lucide-react';
-import type { AppSettings, MultiverseData } from '../types/multiverse';
+import type { AppSettings, GraphicsQuality, MultiverseData } from '../types/multiverse';
 import { getStorageUsageBytes, localMultiverseRepository } from '../services/storageAdapter';
+import { GRAPHICS_QUALITY_OPTIONS, resolveGraphicsQuality } from '../utils/graphicsQuality';
 import { formatBytes } from '../utils/imageUtils';
 import { PWAInstallButton } from '../components/PWAInstallButton';
 
@@ -37,10 +38,22 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
 
   const usedBytes = getStorageUsageBytes();
 
-  const toggle = (key: keyof AppSettings) => {
+  const toggle = (key: 'performanceMode' | 'reducedSplash' | 'showGridOnMap' | 'portalSoundCues') => {
     onUpdateSettings({
       ...data.settings,
       [key]: !data.settings[key],
+    });
+  };
+
+  const activeQuality = resolveGraphicsQuality(
+    data.settings.graphicsQuality,
+    data.settings.performanceMode,
+  );
+
+  const setGraphicsQuality = (quality: GraphicsQuality) => {
+    onUpdateSettings({
+      ...data.settings,
+      graphicsQuality: quality,
     });
   };
 
@@ -132,6 +145,35 @@ export const SettingsScreen: React.FC<SettingsScreenProps> = ({
             />
           </label>
         ))}
+
+        <div className="py-2 border-b border-indigo-200/10 space-y-2.5">
+          <div>
+            <div className="text-sm font-medium text-white">3D Preview Graphics Quality</div>
+            <div className="text-xs text-slate-400 mt-0.5">
+              Defaults to Low on Android phones. Keeps the 30 FPS limit on every setting.
+            </div>
+          </div>
+          <div className="grid grid-cols-3 gap-2">
+            {GRAPHICS_QUALITY_OPTIONS.map((opt) => {
+              const active = opt.value === activeQuality;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => setGraphicsQuality(opt.value)}
+                  aria-pressed={active}
+                  className={`rounded-xl border px-3 py-2.5 text-left transition min-h-[44px] ${
+                    active
+                      ? 'bg-violet-600/30 border-violet-400/70 text-white'
+                      : 'bg-white/[0.04] border-indigo-200/12 text-slate-300 hover:bg-white/[0.09]'
+                  }`}
+                >
+                  <div className="text-xs font-semibold">{opt.label}</div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
 
         <div className="pt-2 flex flex-wrap gap-3">
           <button

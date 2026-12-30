@@ -34,6 +34,7 @@ export default defineConfig(() => {
       include: ['react', 'react-dom', 'react-dom/client', 'lucide-react'],
     },
     build: {
+      chunkSizeWarningLimit: 650,
       rolldownOptions: {
         output: {
           codeSplitting: {
@@ -45,6 +46,10 @@ export default defineConfig(() => {
               {
                 name: 'icons-vendor',
                 test: /node_modules[\\/]lucide-react[\\/]/,
+              },
+              {
+                name: 'three-vendor',
+                test: /node_modules[\\/]three[\\/]/,
               },
             ],
           },

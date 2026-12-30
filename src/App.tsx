@@ -2,6 +2,7 @@ import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } fro
 import type {
   AppRoute,
   AppSettings,
+  GraphicsQuality,
   MultiverseData,
   PortalConnection,
   PortalEnergyColor,
@@ -14,6 +15,7 @@ import {
   computeLevelProgress,
   computeMissions,
 } from './services/progression';
+import { resolveGraphicsQuality } from './utils/graphicsQuality';
 import { createId } from './utils/imageUtils';
 import { AppShell } from './components/AppShell';
 import { PortalTransitOverlay } from './components/PortalTransitOverlay';
@@ -330,6 +332,21 @@ export default function App() {
     [commitData]
   );
 
+  const activeGraphicsQuality = useMemo(
+    () => resolveGraphicsQuality(data.settings.graphicsQuality, data.settings.performanceMode),
+    [data.settings.graphicsQuality, data.settings.performanceMode]
+  );
+
+  const handleChangeGraphicsQuality = useCallback(
+    (graphicsQuality: GraphicsQuality) => {
+      commitData((prev) => ({
+        ...prev,
+        settings: { ...prev.settings, graphicsQuality },
+      }));
+    },
+    [commitData]
+  );
+
   const handleImportData = useCallback(
     (imported: MultiverseData) => {
       setData(imported);
@@ -480,10 +497,14 @@ export default function App() {
 
       {selectedWorld && (
         <WorldDetailSheet
+          key={selectedWorld.id}
           world={selectedWorld}
           ownerName={data.profile.username}
           allWorlds={data.worlds}
           connectedPortals={connectedPortalsForSelected}
+          performanceMode={data.settings.performanceMode}
+          graphicsQuality={activeGraphicsQuality}
+          onChangeGraphicsQuality={handleChangeGraphicsQuality}
           onClose={() => setSelectedWorldId(null)}
           onToggleFavorite={handleToggleFavorite}
           onEdit={handleEditWorld}

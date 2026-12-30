@@ -1,8 +1,9 @@
-import React, { useState } from 'react';
+import React, { Suspense, lazy, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
   Bookmark,
+  Box,
   Check,
   ChevronDown,
   ChevronUp,
@@ -14,16 +15,23 @@ import {
   Trash2,
   User,
 } from 'lucide-react';
-import type { PortalConnection, World } from '../types/multiverse';
+import type { GraphicsQuality, PortalConnection, World } from '../types/multiverse';
 import { buildThreeSceneSpec } from '../services/threeSceneSpec';
 import { CATEGORY_META } from './WorldCard';
 import { SafeImage } from './SafeImage';
+
+const WorldPreview3D = lazy(() =>
+  import('./WorldPreview3D').then((m) => ({ default: m.WorldPreview3D }))
+);
 
 interface WorldDetailSheetProps {
   world: World;
   ownerName: string;
   allWorlds: World[];
   connectedPortals: PortalConnection[];
+  performanceMode: boolean;
+  graphicsQuality: GraphicsQuality;
+  onChangeGraphicsQuality: (quality: GraphicsQuality) => void;
   onClose: () => void;
   onToggleFavorite: (worldId: string) => void;
   onEdit: (world: World) => void;
@@ -43,6 +51,9 @@ export const WorldDetailSheet: React.FC<WorldDetailSheetProps> = ({
   ownerName,
   allWorlds,
   connectedPortals,
+  performanceMode,
+  graphicsQuality,
+  onChangeGraphicsQuality,
   onClose,
   onToggleFavorite,
   onEdit,
@@ -52,6 +63,7 @@ export const WorldDetailSheet: React.FC<WorldDetailSheetProps> = ({
 }) => {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [showThreeSpec, setShowThreeSpec] = useState(false);
+  const [showPreview3D, setShowPreview3D] = useState(false);
 
   const threeSpec = buildThreeSceneSpec(world);
   const worldLookup = new Map(allWorlds.map((w) => [w.id, w]));
@@ -155,10 +167,19 @@ export const WorldDetailSheet: React.FC<WorldDetailSheetProps> = ({
           <div className="flex flex-wrap gap-2.5">
             <button
               type="button"
-              onClick={() => onEdit(world)}
+              onClick={() => setShowPreview3D(true)}
               className="pz-btn-violet inline-flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-semibold text-white transition min-h-[46px]"
             >
-              <Edit3 className="h-4 w-4" />
+              <Box className="h-4 w-4" />
+              <span>Preview in 3D</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onEdit(world)}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-indigo-200/20 px-4 py-3 text-sm font-semibold text-white transition min-h-[46px]"
+            >
+              <Edit3 className="h-4 w-4 text-violet-300" />
               <span>Edit World</span>
             </button>
 
@@ -359,7 +380,7 @@ export const WorldDetailSheet: React.FC<WorldDetailSheetProps> = ({
             >
               <span className="inline-flex items-center gap-2">
                 <Code2 className="h-4 w-4 text-violet-400" />
-                3D Engine Spec (ready for Phase 2 Three.js)
+                3D Scene Spec (active preview parameters)
               </span>
               {showThreeSpec ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
             </button>
@@ -371,6 +392,25 @@ export const WorldDetailSheet: React.FC<WorldDetailSheetProps> = ({
           </section>
         </div>
       </div>
+
+      {showPreview3D && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-3 bg-[#05060f]">
+              <div className="h-9 w-9 rounded-full border-2 border-slate-700 border-t-sky-400 border-r-violet-400 animate-pz-spin-fast" />
+              <span className="text-xs font-medium text-slate-300">Loading 3D World Preview…</span>
+            </div>
+          }
+        >
+          <WorldPreview3D
+            world={world}
+            performanceMode={performanceMode}
+            graphicsQuality={graphicsQuality}
+            onChangeGraphicsQuality={onChangeGraphicsQuality}
+            onClose={() => setShowPreview3D(false)}
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

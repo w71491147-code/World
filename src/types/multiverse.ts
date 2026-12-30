@@ -111,11 +111,14 @@ export interface UserProfile {
   updatedAt: string;
 }
 
+export type GraphicsQuality = 'low' | 'medium' | 'high';
+
 export interface AppSettings {
   performanceMode: boolean; // Disables backdrop blurs & ambient loops for low-RAM Android devices
   reducedSplash: boolean;
   showGridOnMap: boolean;
   portalSoundCues: boolean;
+  graphicsQuality?: GraphicsQuality;
 }
 
 export interface TrackingState {
